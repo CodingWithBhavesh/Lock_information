@@ -1,70 +1,17 @@
-# Getting Started with Create React App
+# Notes Locker
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+No registration. Use the same email and password to reopen a note. Different passwords under one email select different notes. Email is an identifier, not proof of ownership. There is no password recovery. Never reuse an account password. Notes are not end-to-end encrypted.
 
-## Available Scripts
+## Development
 
-In the project directory, you can run:
+Use Node 22.12+ or 24. Run npm ci, npm test, npm start and npm run build. Vite serves the app locally. The default connection targets the original project. Set both VITE_SUPABASE_URL and VITE_SUPABASE_KEY in .env.local for a separate environment. Only use a public browser key. Use synthetic notes for testing.
 
-### `npm start`
+## Coordinated rollout
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+The previous client cannot use the upgraded schema. Schedule the site and database switch together. Before switching, back up the original database securely, restrict access to backups and test restoration. Run db/locker.sql once in one transaction against the original schema. For a dry run use BEGIN, the migration, db/check.sql and ROLLBACK in one session. Never run the test outside a rolled-back transaction. After migration test db/check.sql separately inside BEGIN and ROLLBACK. Publish dist via npm run deploy to gh-pages. Check the deployed subpath and caches. If needed, unregister old Firebase workers for this app. Rotate the former Abstract key separately. Removing code does not erase Git history.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+The migration locks down email and the old notes table. It preserves legacy username records without offering username access. notes1 is outside this app. Check its permissions separately. Only email passwords are migrated to bcrypt. Old short passwords remain usable. Protect the endpoint with additional network-level abuse controls before broad use. The shared limit of 15 operations per address per five minutes and 20 notes per address can cause temporary denial of access or creation. Avoid logging RPC bodies. Browser state retains credentials until locked. Auto-lock pauses for unsaved edits.
 
-### `npm test`
+## Rollback
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Before commit, SQL ROLLBACK cancels the migration. After commit, use a compatible frontend or fix forward. Reverting only Git will not restore old access. Hashes cannot be reversed. If restoring a restricted backup, reconcile newer writes first and keep direct browser table access blocked.

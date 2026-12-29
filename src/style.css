@@ -1,0 +1,26 @@
+.locker {
+  max-width: 640px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.locker label {
+  display: block;
+  margin-top: 1rem;
+}
+.locker input:not([type="checkbox"]),
+.locker textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--bs-border-color);
+  background: var(--bs-body-bg);
+  color: inherit;
+  border-radius: 0.6rem;
+  padding: 0.7rem;
+  margin: 0.4rem 0;
+}
+.locker textarea {
+  resize: vertical;
+}
+.form {
+  display: flex;
+}
